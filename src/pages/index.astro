@@ -117,18 +117,18 @@ const quickLink =
     </div>
   </section>
 
-  <Section id="research" index="01" title="Research Experience">
-    <Timeline entries={research} />
+  <Section id="projects" index="01" title="Featured Projects" href={url('/projects')}>
+    <div class="grid gap-4 md:grid-cols-2">
+      {featured.map((project) => <ProjectCard project={project} />)}
+    </div>
   </Section>
 
   <Section id="publications" index="02" title="Publications" href={url('/publications')}>
     {publications.map((publication) => <PublicationItem publication={publication} />)}
   </Section>
 
-  <Section id="projects" index="03" title="Featured Projects" href={url('/projects')}>
-    <div class="grid gap-4 md:grid-cols-2">
-      {featured.map((project) => <ProjectCard project={project} />)}
-    </div>
+  <Section id="research" index="03" title="Research Experience">
+    <Timeline entries={research} />
   </Section>
 
   <Section id="work" index="04" title="Work Experience">
