@@ -1,0 +1,43 @@
+---
+title: 'OAI: Operator-Aware Inversion for Adapting Frozen Generative Robot Policies'
+shortTitle: OAI
+summary: An inversion method that treats a human correction as evidence rather than an exact target, inferring the noise label for a frozen generative policy under a calibrated model of operator lag and bias.
+category: Robotics & RL
+tags: [Generative Policies, Human Corrections, Policy Adaptation, Human-in-the-Loop]
+period: '2026'
+org: HiRo Lab, IISc Bangalore
+supervisor: Prof. Ravi Prakash
+order: 3
+featured: true
+publication: oai
+---
+
+## Overview
+
+OAI (Operator-Aware Inversion) adapts a **frozen generative robot policy** from human corrections. Its premise is in the paper's title: *corrections are evidence, not targets*. A correction tells you something about what the operator wanted. It is not an exact label for the action the policy should have produced.
+
+## The problem
+
+A generative policy produces an action from a noise sample. One way to adapt such a policy without retraining its weights is to find the noise input that would have produced the corrected behaviour, a step known as inversion.
+
+Inversion normally takes the human's corrective action as the exact target. A human operator is not an exact signal:
+
+- **Lag.** The operator reacts after seeing the robot move, so the correction arrives late relative to the state it responds to.
+- **Bias.** Operators have systematic tendencies in how they command the robot.
+
+Inverting directly onto a lagged, biased correction bakes those artefacts into the adapted policy.
+
+## Approach
+
+OAI infers the noise label for the frozen policy under a **calibrated model of operator lag and bias**. The correction enters as an observation explained by that operator model, so the inversion recovers what the operator intended, not the raw command they happened to give.
+
+## Results
+
+| Metric | Before | With OAI |
+| --- | --- | --- |
+| Median target error | 0.074 | 0.0048 |
+| Success | 0.81 | 0.93 |
+
+## Status
+
+Accepted at the CoRL 2026 Workshop on Learning from Corrections (LfC).

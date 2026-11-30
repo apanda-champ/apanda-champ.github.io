@@ -1,0 +1,26 @@
+---
+title: 'DemoGLUE: Repairing Suboptimal Demonstrations with Counterfactuals Rendered from a Scene Splat'
+authors:
+  - Lakshmikanth Nageswar
+  - Ahan Panda
+  - Rushikesh Jadhav
+  - Ravi Prakash
+venue: Submitted to IEEE Robotics and Automation Letters (RA-L)
+year: 2026
+status: submitted
+summary: Repairs suboptimal stretches of multi-operator demonstrations by regenerating them with a diffusion decoder and rendering matching wrist views from a Gaussian splat of the scene.
+order: 5
+---
+
+## Summary
+
+Demonstrations collected from several operators contain suboptimal stretches. DemoGLUE repairs them: it regenerates those stretches with a diffusion decoder, and renders matching wrist-camera views from a Gaussian splat of the scene so the repaired actions come with consistent observations.
+
+## Key results
+
+Evaluated with Diffusion Policy on robomimic:
+
+| Task | Method | Before | After |
+| --- | --- | --- | --- |
+| Transport | Flagged-step deletion | 52.0% | 63.7% |
+| Can | Repair | 72.9% | 80.0% |

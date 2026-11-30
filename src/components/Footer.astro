@@ -1,0 +1,29 @@
+---
+import Mail from '@lucide/astro/icons/mail';
+import BrandIcon from './BrandIcon.astro';
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+const iconLink =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:text-fg';
+---
+
+<footer class="mt-24 border-t border-line">
+  <div class="container-page flex flex-col items-start justify-between gap-4 py-8 sm:flex-row sm:items-center">
+    <p class="label normal-case tracking-normal">{`© ${year} ${site.name} · ${site.location}`}</p>
+    <div class="-ml-2 flex items-center gap-1 sm:ml-0">
+      <a href={site.links.github} class={iconLink} aria-label="GitHub" rel="me noopener" target="_blank">
+        <BrandIcon name="github" />
+      </a>
+      <a href={site.links.linkedin} class={iconLink} aria-label="LinkedIn" rel="me noopener" target="_blank">
+        <BrandIcon name="linkedin" />
+      </a>
+      <a href={site.links.scholar} class={iconLink} aria-label="Google Scholar" rel="noopener" target="_blank">
+        <BrandIcon name="scholar" />
+      </a>
+      <a href={`mailto:${site.links.email}`} class={iconLink} aria-label={`Email ${site.links.email}`} title={site.links.email}>
+        <Mail class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,38 @@
+---
+title: 'CHORUS: Curating Imperfect Demonstrations by Coordinate-wise Consensus'
+shortTitle: CHORUS
+summary: An offline data curation framework that repairs demonstrations per action coordinate via leave-one-demonstration-out consensus, requiring no quality labels.
+category: Robotics & RL
+tags: [Imitation Learning, Data Curation, Offline Learning, Manipulation, Navigation]
+period: 2026 — Present
+org: HiRo Lab, IISc Bangalore
+supervisor: Prof. Ravi Prakash
+order: 2
+featured: true
+publication: chorus
+---
+
+## Overview
+
+CHORUS is an offline data curation framework for imitation learning. It takes a set of imperfect demonstrations and repairs them **per action coordinate**, using a **leave-one-demonstration-out consensus**. It needs no quality labels: nobody has to mark which demonstrations, or which parts of them, are good.
+
+## The problem
+
+An imitation policy can only be as good as the demonstrations it is trained on. Real teleoperated data is uneven. Operators hesitate, overshoot and correct themselves, and different operators solve the same task in different ways. The usual remedies are to discard whole demonstrations or to weight them by a quality score, and both need some signal about which data to trust.
+
+## Approach
+
+CHORUS works at a finer grain than the whole demonstration. Two ideas define it:
+
+- **Coordinate-wise repair.** A demonstration is rarely wrong in every action dimension at once. CHORUS treats each action coordinate separately, so a flawed coordinate can be repaired while the rest of the demonstration is kept.
+- **Leave-one-demonstration-out consensus.** Each demonstration is judged against the agreement of all the others, with itself held out. The reference it is compared to is therefore never influenced by its own errors.
+
+Curation happens offline, before policy training, so it can be placed in front of an existing imitation learning pipeline.
+
+## Results
+
+CHORUS outperforms all existing baselines on simulated and real benchmarks, covering both manipulation and navigation.
+
+## Status
+
+The paper is under review at the IEEE International Conference on Robotics and Automation (ICRA) 2027. I am the second author, with Rushikesh Jadhav and Prof. Ravi Prakash.

@@ -1,0 +1,46 @@
+---
+title: "Electroactive Polymer Actuators for Flapping Wing Kinematics (Bachelor's Thesis)"
+shortTitle: DEA Flapping-Wing Thesis
+summary: A fabrication protocol for acrylic-based dielectric elastomer actuators (DEAs) on polycarbonate backing layers, with analytical modelling of their electromechanical response.
+category: Mechatronics
+tags: [Soft Robotics, MATLAB, Dielectric Elastomers, Smart Materials]
+period: Sep 2024 — May 2025
+org: IIT Roorkee
+supervisor: Prof. M.M. Joglekar
+order: 5
+featured: false
+---
+
+## Overview
+
+My bachelor's thesis at IIT Roorkee, *Development of flapping motion using Electroactive Polymer Actuators*, studied dielectric elastomer actuators (DEAs) as a way to drive a flapping wing without motors or linkages. It had three parts: a repeatable way to build the actuators, a model that predicts how they bend, and an experiment to check the model.
+
+## How a dielectric elastomer actuator bends
+
+A DEA is a soft capacitor: an elastomer film with a compliant electrode on each face. A voltage $V$ across a film of thickness $t$ produces an electrostatic (Maxwell) pressure that squeezes the film through its thickness:
+
+$$
+p = \varepsilon_0\, \varepsilon_r \left( \frac{V}{t} \right)^{2}
+$$
+
+The elastomer is nearly incompressible, so it expands in-plane as it thins. On its own that gives a small area change. Bonded to a stiffer backing layer that does not stretch, the mismatch turns the in-plane expansion into bending, and bending gives the large tip displacement a flapping wing needs.
+
+## Fabrication
+
+I established a standard fabrication procedure for two configurations:
+
+- **Uni-morph**: one active elastomer layer on a passive backing, bending in one direction.
+- **Bi-morph**: active layers on both sides of the backing, bending in both directions.
+
+The actuators use an acrylic-based elastomer on polycarbonate backing layers.
+
+## Modelling
+
+I developed strain energy and beam bending models to capture the kinematics and dynamics of the actuator, giving its electromechanical response analytically as a function of the applied voltage.
+
+## Experimental validation
+
+The models were validated on fabricated actuators:
+
+- A **voltage amplifier and modulator** supplied the actuation signal.
+- A **Laser Doppler Vibrometer (LDV)** measured the displacement of the actuator without touching it.

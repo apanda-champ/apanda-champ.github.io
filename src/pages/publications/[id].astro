@@ -1,0 +1,140 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Download from '@lucide/astro/icons/download';
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackLink from '../../components/BackLink.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import Authors from '../../components/Authors.astro';
+import { site } from '../../data/site';
+import { getPublications } from '../../lib/content';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const publications = await getPublications();
+  return publications.map((publication) => ({
+    params: { id: publication.id },
+    props: { publication },
+  }));
+}
+
+interface Props {
+  publication: CollectionEntry<'publications'>;
+}
+
+const { publication } = Astro.props;
+const { title, authors, etAl, venue, year, status, summary, pdf, links } = publication.data;
+const { Content } = await render(publication);
+
+// Fail the build early if `pdf` points at a file that is not in /public.
+if (pdf && !existsSync(join(process.cwd(), 'public', pdf))) {
+  throw new Error(`publications/${publication.id}: pdf "${pdf}" not found in public/`);
+}
+
+let project: CollectionEntry<'projects'> | undefined;
+if (publication.data.project) {
+  project = await getEntry('projects', publication.data.project);
+  if (!project) {
+    throw new Error(`publications/${publication.id}: unknown project id "${publication.data.project}"`);
+  }
+}
+---
+
+<BaseLayout title={title} description={summary} type="article">
+  <article>
+    <header class="relative overflow-hidden border-b border-line">
+      <div class="grid-bg pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div class="container-page py-10 sm:py-14">
+        <BackLink href={url('/publications')}>All publications</BackLink>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <StatusBadge status={status} />
+          <span class="label text-muted">{year}</span>
+        </div>
+        <h1 class="mt-4 max-w-3xl text-2xl font-semibold leading-tight tracking-tight sm:text-4xl sm:leading-tight">
+          {title}
+        </h1>
+        <p class="mt-5 max-w-3xl leading-relaxed text-muted">
+          <Authors authors={authors} etAl={etAl} />
+        </p>
+        <p class="mt-2 max-w-3xl text-sm italic text-muted">{venue}</p>
+
+        {
+          (pdf || project || links.length > 0) && (
+            <p class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+              {pdf && (
+                <a
+                  href={url(pdf)}
+                  download
+                  class="inline-flex items-center gap-2 rounded-md border border-accent bg-accent px-3 py-2 font-medium text-white transition-opacity hover:opacity-90 dark:text-[#06101f]"
+                >
+                  <Download class="h-4 w-4" aria-hidden="true" />
+                  Download PDF
+                </a>
+              )}
+              {project && (
+                <a href={url(`/projects/${project.id}`)} class="link inline-flex items-center gap-1">
+                  Project page
+                  <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+              {links.map((link) => (
+                <a href={link.href} class="link inline-flex items-center gap-1" target="_blank" rel="noopener">
+                  {link.label}
+                  <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ))}
+            </p>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container-page py-10 sm:py-12">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <section class="mt-14" aria-labelledby="full-paper">
+        <div class="mb-6 flex items-baseline gap-4 border-b border-line pb-3">
+          <h2 id="full-paper" class="text-lg font-semibold tracking-tight">Full paper</h2>
+          {pdf && <span class="label ml-auto">PDF</span>}
+        </div>
+        {
+          pdf ? (
+            <object
+              data={url(pdf)}
+              type="application/pdf"
+              title={`${title} — full paper`}
+              class="h-[85vh] w-full rounded-lg border border-line bg-surface"
+            >
+              <p class="p-6 text-sm text-muted">
+                Your browser cannot display the PDF inline.{' '}
+                <a href={url(pdf)} class="link">
+                  Open the paper
+                </a>
+                .
+              </p>
+            </object>
+          ) : status === 'submitted' || status === 'preprint' ? (
+            <p class="max-w-[46rem] text-sm leading-relaxed text-muted">
+              This paper is currently under review. The full paper will be added here on acceptance.
+            </p>
+          ) : (
+            <p class="max-w-[46rem] text-sm leading-relaxed text-muted">
+              The full text is not posted here yet. For a copy,{' '}
+              <a href={`mailto:${site.links.email}?subject=${encodeURIComponent(`Paper request: ${title}`)}`} class="link">
+                email me
+              </a>
+              .
+            </p>
+          )
+        }
+      </section>
+    </div>
+  </article>
+</BaseLayout>

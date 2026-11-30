@@ -1,0 +1,28 @@
+---
+/** A numbered page section with a monospace index, title and hairline rule. */
+interface Props {
+  id: string;
+  index: string;
+  title: string;
+  /** Optional "view all" style link shown on the right of the heading. */
+  href?: string;
+  hrefLabel?: string;
+}
+
+const { id, index, title, href, hrefLabel } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="container-page py-12 sm:py-16">
+  <div class="mb-8 flex items-baseline gap-4 border-b border-line pb-3">
+    <span class="label text-accent">{index}</span>
+    <h2 id={`${id}-title`} class="text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
+    {
+      href && (
+        <a href={href} class="label ml-auto transition-colors hover:text-fg">
+          {hrefLabel ?? 'View all'} →
+        </a>
+      )
+    }
+  </div>
+  <slot />
+</section>

@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import { getPublications } from '../../lib/content';
+
+const publications = await getPublications();
+---
+
+<BaseLayout
+  title="Publications"
+  description="Publications and manuscripts by Ahan Panda on interactive imitation learning, demonstration curation and adapting generative robot policies."
+>
+  <PageHeader
+    eyebrow="Publications"
+    title="Publications & Manuscripts"
+    lead="Work on interactive imitation learning, demonstration curation and adapting generative robot policies from human corrections. Each paper has its own page."
+  />
+
+  <div class="container-page py-10 sm:py-12">
+    {publications.map((publication) => <PublicationItem publication={publication} showSummary />)}
+  </div>
+</BaseLayout>

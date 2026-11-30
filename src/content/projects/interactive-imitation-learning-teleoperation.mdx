@@ -1,0 +1,66 @@
+---
+title: Interactive Imitation Learning & Dual-Arm Teleoperation
+shortTitle: Imitation Learning & Teleoperation
+summary: Deployment of preference-based imitation learning on quadrupeds and AMRs over uneven heightfields, and real-time leader-follower teleoperation over CAN interfaces.
+category: Robotics & RL
+tags: [ROS 2, Python, CAN Bus, Imitation Learning, Teleoperation]
+period: Apr 2026 — Present
+org: HiRo Lab, IISc Bangalore
+supervisor: Prof. Ravi Prakash
+order: 4
+featured: true
+---
+
+## Overview
+
+This is the systems side of my work at HiRo Lab: getting learned policies onto real robots, and building the teleoperation rigs that produce the data those policies learn from. It has two halves.
+
+1. **Interactive imitation learning** on autonomous mobile robots (AMRs) and quadrupeds, for payload delivery over uneven terrain.
+2. **Leader-follower teleoperation** of dual-arm manipulators over CAN, used for demonstration and correction data.
+
+## Navigation in map-less, GPS-denied terrain (VAAHAN)
+
+VAAHAN is a project on autonomous navigation in unstructured, map-less and GPS-denied environments. An AMR and a quadruped have to reach payload-delivery goals using only on-board sensing, over 3D heightfield uneven terrain.
+
+I develop and deploy interactive imitation learning algorithms on these platforms: Behavior Cloning, DAgger variants and Predictive Preference Learning.
+
+### Background: from behaviour cloning to DAgger
+
+Behaviour cloning fits a policy $\pi_\theta$ to expert state-action pairs by supervised learning:
+
+$$
+\theta^\star = \arg\min_\theta \; \mathbb{E}_{(s,\,a^\star) \sim \mathcal{D}} \left[ \, \ell\big(\pi_\theta(s),\, a^\star\big) \right]
+$$
+
+The dataset $\mathcal{D}$ contains only states the expert visited. A deployed policy drifts into states outside it, where it has no supervision. DAgger addresses this by running the learner, asking the expert to label the states the learner reached, and aggregating:
+
+$$
+\mathcal{D}_{i+1} = \mathcal{D}_i \,\cup\, \big\{ \big(s,\, \pi^\star(s)\big) : s \sim d_{\pi_i} \big\}
+$$
+
+Here $d_{\pi_i}$ is the state distribution induced by the current policy $\pi_i$ and $\pi^\star$ is the expert. Interactive variants reduce the labelling burden by having the expert intervene only when the robot is about to go wrong. Preference-based methods go a step further and learn from the fact that the expert preferred their correction over what the robot was doing.
+
+## Dual-arm leader-follower teleoperation
+
+Imitation learning on manipulators starts with good demonstrations, which means a teleoperation rig the operator can trust.
+
+- **Low-latency control loops** written in Python over CAN bus, driving dual-arm leader-follower manipulators.
+- **Dynamic gripper tracking**, so the follower gripper mirrors the leader continuously.
+- **Motor state management** for every joint in the rig.
+
+## Platforms
+
+I have deployed policies on four platforms:
+
+| Platform | Type |
+| --- | --- |
+| Franka | 7-DOF arm |
+| AgileX Nero | 7-DOF arm |
+| Clearpath Jackal | Wheeled base |
+| AgileX Ranger Mini | Wheeled base |
+
+Across these the work covers teleoperation rigs, multi-operator data collection and onboard inference.
+
+## Related research
+
+The algorithms developed alongside this work have their own pages: [RIPPLE](/projects/ripple), [CHORUS](/projects/chorus) and [OAI](/projects/oai).

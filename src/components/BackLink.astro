@@ -1,0 +1,14 @@
+---
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a href={href} class="label inline-flex items-center gap-1.5 transition-colors hover:text-fg">
+  <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+  <slot />
+</a>

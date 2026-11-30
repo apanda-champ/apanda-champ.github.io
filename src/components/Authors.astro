@@ -1,0 +1,19 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  authors: readonly string[];
+  etAl?: boolean;
+}
+
+const { authors, etAl = false } = Astro.props;
+---
+
+{
+  authors.map((author, i) => (
+    <>
+      {author === site.name ? <strong class="font-semibold text-fg">{author}</strong> : author}
+      {i < authors.length - 1 ? ', ' : ''}
+    </>
+  ))
+}{etAl && <>, <em>et al.</em></>}

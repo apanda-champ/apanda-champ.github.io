@@ -1,0 +1,219 @@
+---
+title: The linear bicycle model in state space, and an LQR yaw-moment controller
+description: Deriving the two-state lateral dynamics of a car, writing them as a state-space system, and closing the loop with LQR in a small ROS 2 node.
+pubDate: 2026-11-12
+tags: [Control Theory, Vehicle Dynamics, LQR, ROS 2, Python]
+---
+
+Torque vectoring on a four-wheel-drive electric car comes down to one question: how much yaw moment should the motors add right now? A common answer starts from the linear bicycle model. This note derives that model, writes it in the form $\dot{x} = Ax + Bu$, and designs a state-feedback gain for it.
+
+## The model
+
+Collapse each axle into a single wheel at the centreline. The car has mass $m$, yaw inertia $I_z$, and its centre of gravity sits a distance $a$ behind the front axle and $b$ ahead of the rear axle, so the wheelbase is $L = a + b$. It travels at constant speed $v$.
+
+Two states describe the lateral motion: the body sideslip angle $\beta$ and the yaw rate $r$. The driver supplies a steering angle $\delta$, and the motors supply a direct yaw moment $M_z$ by driving the left and right wheels differently.
+
+For small angles the tyre slip angles are
+
+$$
+\alpha_f = \delta - \beta - \frac{a\,r}{v}, \qquad \alpha_r = -\beta + \frac{b\,r}{v},
+$$
+
+and in the linear range each axle produces a lateral force proportional to its slip angle, $F_{yf} = C_f\,\alpha_f$ and $F_{yr} = C_r\,\alpha_r$, where $C_f$ and $C_r$ are the axle cornering stiffnesses.
+
+Newton's second law in the lateral direction and about the yaw axis gives
+
+$$
+\begin{aligned}
+m\,v\,(\dot{\beta} + r) &= F_{yf} + F_{yr}, \\
+I_z\,\dot{r} &= a\,F_{yf} - b\,F_{yr} + M_z .
+\end{aligned}
+$$
+
+## State-space form
+
+Substitute the tyre forces and collect terms. With state $x = \begin{bmatrix} \beta & r \end{bmatrix}^{\top}$, control input $u = M_z$ and the steering angle $\delta$ entering as a measured disturbance, the model is $\dot{x} = Ax + Bu + E\delta$:
+
+$$
+\begin{bmatrix} \dot{\beta} \\ \dot{r} \end{bmatrix}
+=
+\underbrace{\begin{bmatrix}
+-\dfrac{C_f + C_r}{m\,v} & \dfrac{b\,C_r - a\,C_f}{m\,v^{2}} - 1 \\[2ex]
+\dfrac{b\,C_r - a\,C_f}{I_z} & -\dfrac{a^{2} C_f + b^{2} C_r}{I_z\,v}
+\end{bmatrix}}_{A}
+\begin{bmatrix} \beta \\ r \end{bmatrix}
++
+\underbrace{\begin{bmatrix} 0 \\[1ex] \dfrac{1}{I_z} \end{bmatrix}}_{B} M_z
++
+\underbrace{\begin{bmatrix} \dfrac{C_f}{m\,v} \\[2ex] \dfrac{a\,C_f}{I_z} \end{bmatrix}}_{E} \delta
+$$
+
+Every entry of $A$ depends on speed. The model is linear only at a fixed $v$, so a real controller schedules its gains over speed.
+
+## What the car should do
+
+Setting $\dot{x} = 0$ with $M_z = 0$ gives the steady-state yaw rate for a steering input, which serves as the reference the controller tracks:
+
+$$
+r_{\text{ref}} = \frac{v}{L\,(1 + K_{us}\,v^{2})}\,\delta,
+\qquad
+K_{us} = \frac{m\,(b\,C_r - a\,C_f)}{L^{2}\,C_f\,C_r}.
+$$
+
+$K_{us}$ is the understeer gradient. A positive value means the car understeers, and choosing a smaller $K_{us}$ in the reference than the car naturally has asks the controller to make it turn in more sharply. The reference is also capped at $\mu g / v$, the most yaw rate the available grip $\mu$ can sustain.
+
+## LQR
+
+Let $e = x - x_{\text{ref}}$ with $x_{\text{ref}} = \begin{bmatrix} 0 & r_{\text{ref}} \end{bmatrix}^{\top}$. The linear-quadratic regulator picks the feedback $u = -Ke$ that minimises
+
+$$
+J = \int_{0}^{\infty} \left( e^{\top} Q\, e + u^{\top} R\, u \right) dt ,
+$$
+
+where $Q \succeq 0$ penalises tracking error and $R \succ 0$ penalises control effort. The optimal gain is
+
+$$
+K = R^{-1} B^{\top} P ,
+$$
+
+with $P$ the positive-definite solution of the continuous-time algebraic Riccati equation
+
+$$
+A^{\top} P + P A - P B R^{-1} B^{\top} P + Q = 0 .
+$$
+
+Yaw moment acts on $r$ directly and reaches $\beta$ only through the coupling term $A_{12}$, so the pair $(A, B)$ is controllable whenever $A_{12} \neq 0$, that is, whenever $b\,C_r - a\,C_f \neq m\,v^{2}$. For a car at driving speed $m\,v^{2}$ is far larger than the left-hand side, so the condition holds.
+
+## A ROS 2 node
+
+The node below builds $A$ and $B$ from parameters, solves the Riccati equation once at start-up, and publishes a yaw-moment command each time a new state estimate arrives. The parameter defaults are illustrative values for a small formula-style car, not measurements.
+
+```python
+import numpy as np
+import rclpy
+from rclpy.node import Node
+from scipy.linalg import solve_continuous_are
+from std_msgs.msg import Float64, Float64MultiArray
+
+
+def bicycle_model(m, i_z, a, b, c_f, c_r, v):
+    """Continuous-time (A, B) for x = [beta, r] and u = M_z."""
+    A = np.array([
+        [-(c_f + c_r) / (m * v), (b * c_r - a * c_f) / (m * v**2) - 1.0],
+        [(b * c_r - a * c_f) / i_z, -(a**2 * c_f + b**2 * c_r) / (i_z * v)],
+    ])
+    B = np.array([[0.0], [1.0 / i_z]])
+    return A, B
+
+
+class YawMomentLQR(Node):
+    def __init__(self):
+        super().__init__('yaw_moment_lqr')
+        params = self.declare_parameters('', [
+            ('mass', 250.0),          # kg
+            ('yaw_inertia', 120.0),   # kg m^2
+            ('a', 0.80),              # m, CG to front axle
+            ('b', 0.75),              # m, CG to rear axle
+            ('c_f', 30000.0),         # N/rad
+            ('c_r', 34000.0),         # N/rad
+            ('speed', 15.0),          # m/s, design speed
+        ])
+        self.m, self.i_z, self.a, self.b, self.c_f, self.c_r, self.v = (
+            p.value for p in params
+        )
+
+        A, B = bicycle_model(
+            self.m, self.i_z, self.a, self.b, self.c_f, self.c_r, self.v
+        )
+        Q = np.diag([1.0, 50.0])      # weight yaw-rate error over sideslip
+        R = np.array([[1e-6]])        # N m is a large unit, so R is small
+        P = solve_continuous_are(A, B, Q, R)
+        self.K = np.linalg.solve(R, B.T @ P)
+        self.get_logger().info(f'LQR gain K = {self.K.round(1).tolist()}')
+
+        self.delta = 0.0
+        self.create_subscription(
+            Float64, 'vehicle/steering_angle', self.on_steering, 10)
+        self.create_subscription(
+            Float64MultiArray, 'vehicle/state', self.on_state, 10)
+        self.pub = self.create_publisher(Float64, 'control/yaw_moment', 10)
+
+    def yaw_rate_reference(self) -> float:
+        wheelbase = self.a + self.b
+        k_us = self.m * (self.b * self.c_r - self.a * self.c_f) / (
+            wheelbase**2 * self.c_f * self.c_r
+        )
+        return self.v * self.delta / (wheelbase * (1.0 + k_us * self.v**2))
+
+    def on_steering(self, msg: Float64) -> None:
+        self.delta = msg.data
+
+    def on_state(self, msg: Float64MultiArray) -> None:
+        x = np.array(msg.data[:2])    # [beta, r]
+        x_ref = np.array([0.0, self.yaw_rate_reference()])
+        u = -self.K @ (x - x_ref)
+        self.pub.publish(Float64(data=float(u[0])))
+
+
+def main():
+    rclpy.init()
+    rclpy.spin(YawMomentLQR())
+    rclpy.shutdown()
+```
+
+A launch file starts it with the parameters for a given car and remaps the state topic to the estimator's output:
+
+```python
+from launch import LaunchDescription
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        Node(
+            package='vehicle_control',
+            executable='yaw_moment_lqr',
+            name='yaw_moment_lqr',
+            output='screen',
+            parameters=[{'speed': 15.0, 'mass': 250.0}],
+            remappings=[('vehicle/state', '/estimator/state')],
+        ),
+    ])
+```
+
+## Checking the gain in MATLAB
+
+It is worth computing the same gain a second way before trusting it. In MATLAB:
+
+```matlab
+m = 250; Iz = 120; a = 0.80; b = 0.75; Cf = 30e3; Cr = 34e3; v = 15;
+
+A = [-(Cf + Cr)/(m*v),      (b*Cr - a*Cf)/(m*v^2) - 1;
+      (b*Cr - a*Cf)/Iz,    -(a^2*Cf + b^2*Cr)/(Iz*v)];
+B = [0; 1/Iz];
+
+K = lqr(A, B, diag([1 50]), 1e-6)
+eig(A - B*K)    % closed-loop poles: both must have negative real part
+```
+
+## From yaw moment to wheel torques
+
+The controller outputs a moment, and the car has four motors. The allocation step is a few lines of C++. For a track width $w$ and wheel radius $r_w$, a left-right torque difference $\Delta T$ on one axle produces $M_z = \Delta T\, w / (2\, r_w)$, so splitting the request evenly between the axles gives:
+
+```cpp
+// Split a yaw-moment request evenly across the front and rear axles.
+struct WheelTorques { double fl, fr, rl, rr; };
+
+WheelTorques allocate(double base_torque, double yaw_moment,
+                      double track_width, double wheel_radius) {
+  const double delta = 0.5 * yaw_moment * wheel_radius / track_width;
+  return {base_torque - delta, base_torque + delta,
+          base_torque - delta, base_torque + delta};
+}
+```
+
+An even split is the simplest choice. It ignores how much grip each tyre has left, which is where a tyre model such as Pacejka's comes in.
+
+## Where the linear model stops
+
+The linear tyre assumption holds for small slip angles, which in practice means moderate lateral acceleration. Near the limit the cornering stiffness falls away, the real car responds less than the model predicts, and a gain designed on the linear model becomes too aggressive. Gain scheduling over speed handles the $v$ dependence in $A$. Handling tyre saturation needs a nonlinear tyre model in the loop.

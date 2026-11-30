@@ -1,0 +1,41 @@
+---
+title: 'RIPPLE: Temporally Extended Preferences for Interactive Imitation Learning'
+shortTitle: RIPPLE
+summary: An interactive imitation learning algorithm that applies Contrastive Preference Optimization to extract maximum learning signal from minimal expert supervision.
+category: Robotics & RL
+tags: [Interactive Imitation Learning, Preference Learning, MetaDrive, RoboSuite]
+period: 2026 — Present
+org: HiRo Lab, IISc Bangalore
+supervisor: Prof. Ravi Prakash
+order: 1
+featured: true
+publication: ripple
+---
+
+## Overview
+
+RIPPLE is an interactive imitation learning algorithm. A human expert watches the robot act and steps in only when needed, and the algorithm has to learn as much as possible from those few interventions. RIPPLE applies **Contrastive Preference Optimization** to extract maximum learning signal from minimal expert supervision.
+
+As the title says, the preferences it learns from are *temporally extended*: they cover a stretch of behaviour, not a single time step.
+
+## Why interactive imitation learning
+
+Plain behaviour cloning trains a policy on expert demonstrations collected in advance. Once deployed, small errors take the robot into states the expert never visited, and the errors compound. Interactive methods close this gap by letting the expert correct the learner during its own rollouts, so the training data covers the states the learner actually reaches.
+
+Expert time is the scarce resource. Every intervention costs operator attention, so the useful measure of an interactive method is how much policy improvement it gets per unit of supervision.
+
+## Results
+
+RIPPLE outperforms all preference-learning baselines on five benchmarks, covering driving, manipulation, aerial and ground robots.
+
+| Benchmark | Platform | Reported result |
+| --- | --- | --- |
+| MetaDrive | Driving simulator | 72% |
+| RoboSuite Wipe | Manipulation simulator | 87% |
+| Crazyflie | Quadrotor | 85% |
+| AgileX Cobot-S | Mobile manipulator | 88% |
+| Clearpath Jackal | Wheeled ground robot | 90% |
+
+## Status
+
+The paper is under review at the IEEE International Conference on Robotics and Automation (ICRA) 2027. I am the second author, with Rushikesh Jadhav and Prof. Ravi Prakash.

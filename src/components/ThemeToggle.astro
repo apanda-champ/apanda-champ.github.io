@@ -1,0 +1,33 @@
+---
+import Sun from '@lucide/astro/icons/sun';
+import Moon from '@lucide/astro/icons/moon';
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Switch between dark and light theme"
+  title="Toggle theme"
+  class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line text-muted transition-colors hover:border-faint hover:text-fg"
+>
+  <Sun class="hidden h-4 w-4 dark:block" aria-hidden="true" />
+  <Moon class="block h-4 w-4 dark:hidden" aria-hidden="true" />
+</button>
+
+<script is:inline>
+  (function () {
+    var buttons = document.querySelectorAll('[data-theme-toggle]');
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var root = document.documentElement;
+        var dark = !root.classList.contains('dark');
+        root.classList.toggle('dark', dark);
+        try {
+          localStorage.setItem('theme', dark ? 'dark' : 'light');
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0a0c' : '#fafafa');
+      });
+    });
+  })();
+</script>

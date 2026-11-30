@@ -1,0 +1,31 @@
+---
+title: 'Corrections Are Evidence, Not Targets: Operator-Aware Inversion for Adapting Frozen Generative Robot Policies'
+authors:
+  - Rushikesh Jadhav
+  - Sahil Bobade
+  - Sudharsan Viswanathan
+  - Saurabh Kumar Vidyarthi
+  - Lakshmikanth Nageswar
+  - Ahan Panda
+  - Ravi Prakash
+venue: CoRL 2026 Workshop on Learning from Corrections (LfC)
+year: 2026
+status: accepted
+summary: An operator-aware inversion method that treats a human correction as evidence rather than an exact target, inferring the noise label for a frozen generative policy under a calibrated model of operator lag and bias.
+project: oai
+pdf: /papers/oai.pdf
+order: 1
+---
+
+## Summary
+
+Human corrections are a natural way to adapt a robot policy after deployment. For a frozen generative policy, adaptation can be posed as inversion: find the noise input that would have produced the corrected behaviour.
+
+This paper argues that a correction should be read as *evidence* about what the operator intended, not as an exact *target*. Operators react late and have systematic biases, so the raw corrective action is a distorted view of their intent.
+
+Operator-Aware Inversion (OAI) infers the noise label under a calibrated model of operator lag and bias.
+
+## Key results
+
+- Median target error falls from **0.074** to **0.0048**.
+- Success rises from **0.81** to **0.93**.

@@ -1,0 +1,83 @@
+---
+import { getEntry } from 'astro:content';
+import type { ExperienceEntry } from '../data/experience';
+import { url } from '../lib/url';
+
+interface Props {
+  entries: ExperienceEntry[];
+}
+
+const { entries } = Astro.props;
+
+// Resolve linked project ids to titles once, so a typo fails the build.
+const resolved = await Promise.all(
+  entries.map(async (entry) => {
+    const projects = await Promise.all(
+      (entry.projects ?? []).map(async (id) => {
+        const project = await getEntry('projects', id);
+        if (!project) throw new Error(`experience.ts: unknown project id "${id}"`);
+        return { id, title: project.data.shortTitle ?? project.data.title };
+      }),
+    );
+    return { ...entry, linked: projects };
+  }),
+);
+---
+
+<ol class="relative">
+  {
+    resolved.map((entry) => (
+      <li class="grid gap-x-8 gap-y-2 border-b border-line py-7 first:pt-0 last:border-b-0 last:pb-0 md:grid-cols-[11rem_1fr]">
+        <div class="md:pt-0.5">
+          <p class="label text-muted">{entry.period}</p>
+          {entry.location && <p class="label mt-1 normal-case tracking-normal">{entry.location}</p>}
+        </div>
+
+        <div>
+          <h3 class="font-semibold leading-snug tracking-tight">{entry.title}</h3>
+          <p class="mt-1 text-sm text-muted">
+            {entry.orgUrl ? (
+              <a href={entry.orgUrl} class="link" target="_blank" rel="noopener">
+                {entry.org}
+              </a>
+            ) : (
+              entry.org
+            )}
+            {entry.advisor && (
+              <>
+                <span class="mx-1.5 text-faint">·</span>
+                {entry.advisor.label}:{' '}
+                {entry.advisor.url ? (
+                  <a href={entry.advisor.url} class="link" target="_blank" rel="noopener">
+                    {entry.advisor.name}
+                  </a>
+                ) : (
+                  entry.advisor.name
+                )}
+              </>
+            )}
+          </p>
+
+          <ul class="mt-4 space-y-2 text-[0.94rem] leading-relaxed text-fg/90">
+            {entry.bullets.map((bullet) => (
+              <li class="relative pl-4 before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-faint">
+                {bullet}
+              </li>
+            ))}
+          </ul>
+
+          {entry.linked.length > 0 && (
+            <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span class="label">Project pages</span>
+              {entry.linked.map((project) => (
+                <a href={url(`/projects/${project.id}`)} class="link text-sm">
+                  {project.title} →
+                </a>
+              ))}
+            </p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>

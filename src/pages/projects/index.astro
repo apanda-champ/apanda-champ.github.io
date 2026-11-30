@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { PROJECT_CATEGORIES } from '../../data/categories';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+// Only offer filters for categories that currently have at least one project.
+const categories = PROJECT_CATEGORIES.filter((category) =>
+  projects.some((project) => project.data.category === category),
+);
+
+const chip =
+  'rounded-md border border-line px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-faint hover:text-fg aria-pressed:border-accent/40 aria-pressed:bg-accent-soft aria-pressed:text-accent';
+---
+
+<BaseLayout
+  title="Projects"
+  description="Engineering and research projects by Ahan Panda: robot learning, interactive imitation learning, teleoperation and mechatronic design."
+>
+  <PageHeader
+    eyebrow="Projects"
+    title="Engineering & Research Projects"
+    lead="Research at HiRo Lab, IISc Bangalore, alongside mechatronic design work and my bachelor's thesis. Each page describes the problem, the approach and the outcome."
+  />
+
+  <div class="container-page py-10 sm:py-12">
+    <div class="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by category">
+      <button type="button" data-filter="all" aria-pressed="true" class={chip}>
+        All <span class="text-faint">{projects.length}</span>
+      </button>
+      {
+        categories.map((category) => (
+          <button type="button" data-filter={category} aria-pressed="false" class={chip}>
+            {category}{' '}
+            <span class="text-faint">
+              {projects.filter((project) => project.data.category === category).length}
+            </span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2" data-project-grid>
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-project-card]');
+
+  function apply(filter: string) {
+    buttons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+    });
+    cards.forEach((card) => {
+      card.hidden = filter !== 'all' && card.dataset.category !== filter;
+    });
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => apply(button.dataset.filter ?? 'all'));
+  });
+</script>
