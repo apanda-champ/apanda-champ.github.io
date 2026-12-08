@@ -124,6 +124,10 @@ if (publication.data.project) {
             <p class="max-w-[46rem] text-sm leading-relaxed text-muted">
               This paper is currently under review. The full paper will be added here on acceptance.
             </p>
+          ) : status === 'accepted' ? (
+            <p class="max-w-[46rem] text-sm leading-relaxed text-muted">
+              This paper has been accepted. The final version will be added here soon.
+            </p>
           ) : (
             <p class="max-w-[46rem] text-sm leading-relaxed text-muted">
               The full text is not posted here yet. For a copy,{' '}
