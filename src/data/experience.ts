@@ -11,6 +11,8 @@ export interface ExperienceEntry {
   location?: string;
   /** Supervisor or faculty advisor line. */
   advisor?: { label: string; name: string; url?: string };
+  /** One-sentence overview, shown instead of the bullets in the compact two-column layout. */
+  brief?: string;
   bullets: string[];
   /** Ids of entries in the `projects` collection to link from this role. */
   projects?: string[];
@@ -19,6 +21,8 @@ export interface ExperienceEntry {
 export const research: ExperienceEntry[] = [
   {
     title: 'Junior Research Fellow',
+    brief:
+      'Robot-learning research on interactive imitation learning (RIPPLE, OAI), demonstration curation and repair (CHORUS, DemoGLUE) and spatial reasoning for VLMs (RelTok), with policies deployed on Franka and AgileX Nero arms and Jackal and Ranger Mini bases.',
     org: 'HiRo Lab, Indian Institute of Science (IISc) Bangalore',
     orgUrl: 'https://hiro.cps.iisc.ac.in/',
     period: 'Apr 2026 — Present',
@@ -43,6 +47,8 @@ export const research: ExperienceEntry[] = [
   },
   {
     title: 'Final Year Thesis — Flapping Motion using Electroactive Polymer Actuators',
+    brief:
+      'Fabricated unimorph and bimorph dielectric elastomer actuators for flapping motion, and validated strain-energy and beam-bending models of them with laser Doppler vibrometry.',
     org: 'Indian Institute of Technology (IIT) Roorkee',
     period: 'Sep 2024 — May 2025',
     location: 'Roorkee, India',
@@ -55,6 +61,8 @@ export const research: ExperienceEntry[] = [
   },
   {
     title: 'Electric Race Car with Independent Four-Wheel Control',
+    brief:
+      'Pacejka tyre modelling, traction control and a four-wheel torque-vectoring controller that cut lap time by 3 seconds in IPG CarMaker.',
     org: 'IIT Roorkee Motorsports (IITRMS)',
     orgUrl: 'https://motorsports.iitr.ac.in/',
     period: 'Feb 2023 — Nov 2023',
@@ -72,6 +80,8 @@ export const research: ExperienceEntry[] = [
 export const work: ExperienceEntry[] = [
   {
     title: 'Mechanical Design Engineer Intern',
+    brief:
+      'Designed a sunflower-inspired solar tracker, with a 12% lighter panel through topology optimization, and an SMA pin-puller hold-down and release mechanism for a 6U CubeSat.',
     org: 'DeployNXT Pvt. Ltd.',
     period: 'Oct 2025 — Jan 2026',
     bullets: [
@@ -83,6 +93,8 @@ export const work: ExperienceEntry[] = [
   },
   {
     title: 'Summer Intern',
+    brief:
+      'Developed a CAN-based cooling-system control algorithm in Embedded C on an NXP board, and ran heat-generation calculations for the Power Distribution Box.',
     org: 'TATA Motors',
     period: 'May 2024 — Jul 2024',
     bullets: [
@@ -92,6 +104,8 @@ export const work: ExperienceEntry[] = [
   },
   {
     title: 'Graduate Engineer Trainee',
+    brief:
+      'Maintenance scheduling and predictive maintenance of pumps, compressors, turbines and cooling fans.',
     org: 'Reliance Industries Limited',
     period: 'Aug 2025 — Dec 2025',
     bullets: [

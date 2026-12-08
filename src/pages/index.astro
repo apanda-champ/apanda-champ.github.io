@@ -127,13 +127,16 @@ const quickLink =
     {publications.map((publication) => <PublicationItem publication={publication} />)}
   </Section>
 
-  <Section id="research" index="03" title="Research Experience">
-    <Timeline entries={research} />
-  </Section>
+  <!-- Research and work sit side by side on wide screens, stacked below 1024px. -->
+  <div class="container-page grid lg:grid-cols-2 lg:gap-x-12">
+    <Section id="research" index="03" title="Research Experience" flush>
+      <Timeline entries={research} compact />
+    </Section>
 
-  <Section id="work" index="04" title="Work Experience">
-    <Timeline entries={work} />
-  </Section>
+    <Section id="work" index="04" title="Work Experience" flush>
+      <Timeline entries={work} compact />
+    </Section>
+  </div>
 
   <Section id="technical" index="05" title="Technical Experience">
     <Timeline entries={technical} />
