@@ -43,7 +43,7 @@ export const research: ExperienceEntry[] = [
       'Architecting low-latency Python / CAN-bus teleoperation control loops for dual-arm leader-follower manipulators, with dynamic gripper tracking and motor state management.',
       'Deployed policies on Franka and AgileX Nero arms and Jackal and Ranger Mini bases — covering teleoperation rigs, multi-operator data collection and onboard inference.',
     ],
-    projects: ['ripple', 'chorus', 'oai', 'interactive-imitation-learning-teleoperation'],
+    projects: ['ripple', 'chorus', 'reltok', 'oai', 'interactive-imitation-learning-teleoperation'],
   },
   {
     title: 'Final Year Thesis — Flapping Motion using Electroactive Polymer Actuators',

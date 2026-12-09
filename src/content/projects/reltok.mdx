@@ -1,0 +1,53 @@
+---
+title: 'RelTok: Spatio-Relational Reasoning and Memory for Embodied Planning with VLMs'
+shortTitle: RelTok
+summary: A lightweight relational token encoder that gives a frozen vision-language model cross-view spatial reasoning and a retrievable spatial memory, raising Qwen3-VL-8B from chance to 70.6% on MindCube.
+category: Robotics & RL
+tags: [Vision-Language Models, Spatial Reasoning, Embodied Planning, Navigation, Memory]
+period: '2026'
+org: HiRo Lab, IISc Bangalore
+supervisor: Prof. Ravi Prakash
+order: 3
+featured: true
+publication: spatio-relational-reasoning-vlm
+---
+
+## Overview
+
+Embodied agents must relate what they see now to what they saw before. A ground robot that passed a landmark some distance back has to know where it lies after the turns it has taken since; a robot in a city has to remember the sign at the last junction. In each case the decision depends on how the current view relates to earlier ones.
+
+**RelTok** is a lightweight relational token encoder that gives a **frozen** vision-language model (VLM) this cross-view spatial reasoning, without fine-tuning the VLM itself.
+
+## The problem
+
+VLMs reason well about a single image but fail when the answer depends on how several views relate in space. Used frozen, Qwen3-VL-8B answers MindCube's multi-view questions at chance (33.6% against 33.0%).
+
+Existing remedies take one of two routes, and each has a cost:
+
+- **Fine-tune the VLM on spatial data.** This changes the model and must be redone for every VLM.
+- **Give the VLM memory as text**, such as captions with positions or the prompt history. Text keeps what was seen but discards the geometry that relates the views.
+
+## Approach
+
+RelTok compresses three relational inputs into **32 soft tokens** passed to the frozen VLM:
+
+- **Geometry tokens** from a frozen multi-view geometry model.
+- **Appearance tokens** from the VLM's own vision encoder.
+- **Pose tokens**: the pose of every past view relative to the current one.
+
+The same inputs also form a **retrievable spatial memory** for long-horizon tasks. They are stored together with their poses and the VLM's reasoning, and re-anchored to the current pose at query time.
+
+## Results
+
+RelTok was evaluated on multi-view question answering, manipulation memory under camera motion, and off-road and urban navigation.
+
+| Setting | Benchmark | Result |
+| --- | --- | --- |
+| Multi-view question answering | MindCube | Raises frozen Qwen3-VL-8B from chance to **70.6%**, matching a fully fine-tuned model |
+| Manipulation memory under camera motion | MIKASA-Robo | The only method to outperform motion-blind memory baselines under viewpoint change |
+| Off-road navigation | TartanGround | Improves frontier selection through retrieved memory |
+| Urban navigation | CARLA | Reaches **4 of 5** goals on sign-dependent routes, against **2 of 5** for WildOS |
+
+## Status
+
+Accepted at the AAAI 2027 Workshop on Geometric and Spatial Reasoning in VLMs (GSR-VLM), with Lakshmikanth Nageswar, Rushikesh Jadhav and Prof. Ravi Prakash.
