@@ -81,7 +81,8 @@ exact name (PDFs, downloads) go in `public/`.
 **Add a paper, or post its full text.** Create `src/content/publications/<slug>.mdx`. To show the
 full paper, copy the PDF to `public/papers/<slug>.pdf` and add `pdf: /papers/<slug>.pdf` to the
 frontmatter: the page then embeds it and shows a download button. The build fails if the file is
-missing.
+missing. When a preprint is replaced by the accepted version, overwrite the same file and change
+`status` to `accepted`; the "Preprint" labels disappear.
 
 **Add a note.** Create `src/content/notes/<slug>.mdx`. Math uses `$inline$` and `$$display$$`
 (KaTeX). Fenced code blocks are highlighted by Shiki (`python`, `cpp`, `matlab`, `yaml`, `xml`,
@@ -109,8 +110,10 @@ placeholder (see the TODO there).
 - **Content accuracy.** Pages state only what is in the resume, the spec or the papers. Do not add
   results, numbers or method details that Ahan has not supplied.
 - Private working files (`PROJECT_SPEC.md`, `SoP_MRSD.docx`, `Submitted Papers/`, the source resume PDF) are
-  git-ignored because the repository is public. Never commit them; publish a paper only by copying
-  its PDF into `public/papers/` once it is accepted.
+  git-ignored because the repository is public. Never commit them. A paper's PDF goes public only by
+  copying it into `public/papers/`, and only when Ahan asks: the accepted version, or a named-author
+  preprint (never an anonymous review copy). Papers with `status: submitted` that have a `pdf` are
+  labelled "Preprint" automatically. Ahan's preprint sources live in `~/Submitted_Papers/<PAPER>/preprint.pdf`.
 - The public site intentionally omits some project labels and the Google Drive papers link from the
   resume; do not add them.
 

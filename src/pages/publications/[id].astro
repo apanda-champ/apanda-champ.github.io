@@ -29,6 +29,8 @@ interface Props {
 const { publication } = Astro.props;
 const { title, authors, etAl, venue, year, status, summary, pdf, links } = publication.data;
 const { Content } = await render(publication);
+// Papers still under review are posted as preprints and labelled as such.
+const isPreprint = status === 'submitted' || status === 'preprint';
 
 // Fail the build early if `pdf` points at a file that is not in /public.
 if (pdf && !existsSync(join(process.cwd(), 'public', pdf))) {
@@ -73,7 +75,7 @@ if (publication.data.project) {
                   class="inline-flex items-center gap-2 rounded-md border border-accent bg-accent px-3 py-2 font-medium text-white transition-opacity hover:opacity-90 dark:text-[#06101f]"
                 >
                   <Download class="h-4 w-4" aria-hidden="true" />
-                  Download PDF
+                  {isPreprint ? 'Download preprint' : 'Download PDF'}
                 </a>
               )}
               {project && (
@@ -101,9 +103,16 @@ if (publication.data.project) {
 
       <section class="mt-14" aria-labelledby="full-paper">
         <div class="mb-6 flex items-baseline gap-4 border-b border-line pb-3">
-          <h2 id="full-paper" class="text-lg font-semibold tracking-tight">Full paper</h2>
+          <h2 id="full-paper" class="text-lg font-semibold tracking-tight">{pdf && isPreprint ? 'Preprint' : 'Full paper'}</h2>
           {pdf && <span class="label ml-auto">PDF</span>}
         </div>
+        {
+          pdf && isPreprint && (
+            <p class="mb-5 max-w-[46rem] text-sm leading-relaxed text-muted">
+              This is a preprint of a paper currently under review. The final version may differ.
+            </p>
+          )
+        }
         {
           pdf ? (
             <object

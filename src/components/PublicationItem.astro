@@ -37,7 +37,7 @@ const { title, authors, etAl, venue, year, status, summary, pdf } = publication.
             Paper page →
           </a>
           <a href={url(pdf)} class="label text-accent transition-colors hover:text-fg" target="_blank" rel="noopener">
-            PDF ↗
+            {status === 'submitted' || status === 'preprint' ? 'Preprint PDF ↗' : 'PDF ↗'}
           </a>
         </p>
       )

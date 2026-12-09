@@ -86,7 +86,7 @@ const meta = [
               )}
               {publication?.data.pdf && (
                 <a href={url(publication.data.pdf)} class="link inline-flex items-center gap-1" target="_blank" rel="noopener">
-                  Full paper (PDF)
+                  {publication.data.status === 'accepted' || publication.data.status === 'published' ? 'Full paper (PDF)' : 'Preprint (PDF)'}
                   <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               )}
