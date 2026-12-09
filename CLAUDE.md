@@ -112,7 +112,8 @@ placeholder (see the TODO there).
 - Private working files (`PROJECT_SPEC.md`, `SoP_MRSD.docx`, `Submitted Papers/`, the source resume PDF) are
   git-ignored because the repository is public. Never commit them. A paper's PDF goes public only by
   copying it into `public/papers/`, and only when Ahan asks: the accepted version, or a named-author
-  preprint (never an anonymous review copy). Papers with `status: submitted` that have a `pdf` are
+  preprint. Avoid anonymous review copies unless Ahan asks for one by name (RelTok's
+  `94_Spatio_Relational_Reasoning.pdf` is posted at his explicit request). Papers with `status: submitted` that have a `pdf` are
   labelled "Preprint" automatically. Ahan's preprint sources live in `~/Submitted_Papers/<PAPER>/preprint.pdf`.
 - The public site intentionally omits some project labels and the Google Drive papers link from the
   resume; do not add them.
